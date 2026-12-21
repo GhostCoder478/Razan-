@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Razan Library</title>
+<title>مكتبة رزان</title>
+<meta property="og:title" content="مكتبة رزان">
+<meta property="og:description" content="أدوات مكتبية ومدرسية، أكواب وهدايا، بوتلات، تزيين الشيلات والمناسبات، وتوصيل لحدّ الباب. اطلب من بيتك.">
+<meta property="og:type" content="website">
+<meta name="application-name" content="مكتبة رزان">
 <meta name="claude:search" content="متجر طلبات لمكتبة سودانية بخلفية زرقاء داكنة وذهبية: بوابة افتتاحية، تسجيل دخول وإنشاء حساب، منتجات بصور حقيقية حسب القسم (قرطاسية، كتب أطفال، أكواب، بوتلات، دباديب، هدايا، تزيين شيلة وخطوبة)، سلة بالكمية والتاريخ، وإرسال الطلب إلى واتساب. فيه لوحة لصاحب المكتبة لإدخال أرقام واتساب وإضافة منتجات جديدة وتعديل الأسعار.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -479,16 +483,18 @@ function confirmOrder(){
  cart=[];ls.set('rz_cart',cart);renderCnt();
  const who=$('input[name=rcv]:checked').value,WHO={ayman:[S.ayman,'أيمن'],mustafa:[S.phone,'مصطفى'],ustaza:[S.support,'الأستاذة']}[who]||[S.orders,''],num=waNum(WHO[0]);
  openCart(`<div class="hd"><h3>طلبك جاهز</h3><button class="x" aria-label="إغلاق">×</button></div>
- <div class="ok"><b>رقم الطلب ${no}</b><br>آخر خطوة: اضغط الزر عشان يتبعت الطلب مع صورة إشعار التحويل${WHO[1]?' لـ '+WHO[1]:''}${del?'، وموقعك داخل الطلب':''}.</div>
+ <div class="ok"><b>رقم الطلب ${no}</b><br>آخر خطوتين: (1) اختار أي واحد من العملاء وافتح واتساب وأرسل نص الطلب، (2) ارجع واضغط زر الإشعار وأرسل صورة التحويل لنفس الشخص${WHO[1]?' لـ '+WHO[1]:''}${del?'، وموقعك داخل الطلب':''}.</div>
  ${num?'':`<div class="warn">رقم واتساب الطلبات لسه ما اتحدد. صاحب المكتبة يدخله من لوحة الإعدادات (أيقونة الترس)، أو انسخ نص الطلب وأرسله بيدك.</div>`}
  <div class="stack">
-  <button class="btn teal block" id="shr"><svg><use href="#i-chat"/></svg>أرسل الطلب مع الإشعار (واتساب)</button>
+  ${[['ayman',S.ayman,'أيمن'],['mustafa',S.phone,'مصطفى'],['ustaza',S.support,'الأستاذة']].filter(x=>x[1]).map(x=>`<a class="btn ${x[0]===who?'teal':'navy'} block" target="_blank" rel="noopener" href="https://wa.me/${waNum(x[1])}?text=${encodeURIComponent(msg)}"><svg><use href="#i-chat"/></svg>1) افتح واتساب ${x[2]}</a>`).join('')}
+  <button class="btn navy block" id="shr">2) أرسل صورة إشعار التحويل</button>
   <p id="shr-note" style="color:var(--mut);font-size:14px"></p>
   <button class="btn ghost block" id="cp">انسخ نص الطلب</button>
  </div>`);
- $('#shr').onclick=async()=>{const f=rcptFile;
-  try{if(f&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:msg,title:'طلب '+no});$('#shr-note').textContent=WHO[1]?'اختار '+WHO[1]+' من واتساب لو ما اتحدد.':'';return}}catch(e){if(e&&e.name==='AbortError')return}
-  window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`,'_blank');$('#shr-note').textContent='اتفتح واتساب بنص الطلب. أرفق صورة الإشعار بيدك في المحادثة قبل ما ترسل.'};
+ $('#shr').onclick=async()=>{const f=rcptFile,n=$('#shr-note');
+  if(!(f&&navigator.canShare&&navigator.canShare({files:[f]}))){n.textContent='جهازك ما بدعم مشاركة الصورة من هنا. افتح واتساب بالزر الأول وأرفق صورة الإشعار بيدك.';return}
+  try{await navigator.share({files:[f],text:'إشعار تحويل للطلب '+no,title:'إشعار '+no});n.textContent=WHO[1]?'اختار واتساب ثم '+WHO[1]+' عشان يوصل الإشعار.':''}
+  catch(e){if(!(e&&e.name==='AbortError'))n.textContent='ما قدرت أفتح المشاركة ('+(e&&e.name||'خطأ')+'). افتح واتساب بالزر الأول وأرفق الصورة بيدك.'}};
  $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(msg);$('#cp').textContent='اتنسخ'}catch(e){$('#cp').textContent='ما قدرت أنسخ، حدّد النص بيدك'}};
 }
 $('#b-cart').onclick=()=>openCart();
