@@ -343,7 +343,7 @@ async function hash(t){try{const b=await crypto.subtle.digest('SHA-256',new Text
 function waNum(n){let d=(n||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);else if(d.startsWith('0'))d='249'+d.slice(1);return d}
 function show(id){['splash','auth','shop'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id))}
 
-$('#enter').onclick=()=>{if(user)enterShop();else show('auth')};
+$('#enter').onclick=()=>{if(!user)user={name:'ضيفنا',guest:true};enterShop()};
 function setMode(m){mode=m;$('#tab-in').classList.toggle('on',m==='in');$('#tab-up').classList.toggle('on',m==='up');
  $$('.up').forEach(e=>e.classList.toggle('hide',m!=='up'));$('#a-go').textContent=m==='in'?'دخول':'إنشاء الحساب';
  $('#auth-title').textContent=m==='in'?'أهلاً بيك':'حساب جديد';$('#a-err').textContent='';
@@ -367,7 +367,7 @@ $('#auth-form').addEventListener('submit',async e=>{
  }
  ls.set('rz_session',user);$('#a-pass').value='';enterShop();
 });
-function enterShop(){show('shop');cat='home';$('#hello').textContent='أهلاً بيك يا '+(user.name||'غالي');$('#brand-name').textContent=S.name;renderChips();renderGrid();renderCnt()}
+function enterShop(){show('shop');cat='home';$('#hello').textContent='أهلاً بيك يا '+(user.name||'غالي');$('#logout').textContent=user.guest?'تسجيل الدخول (اختياري)':'خروج';$('#brand-name').textContent=S.name;renderChips();renderGrid();renderCnt()}
 $('#logout').onclick=()=>{user=null;ls.set('rz_session',null);show('auth')};
 
 function renderChips(){
@@ -588,7 +588,7 @@ const EN={
 'اكتب الاسم ورقم تلفون صاح.':'Enter your name and a valid phone number.','حدّد موقعك عشان التوصيل، أو اختار الاستلام من المكتبة.':'Share your location for delivery, or choose pickup.',
 'طلبك جاهز':'Your order is ready','أرسل الطلب على واتساب':'Send order on WhatsApp','انسخ نص الطلب':'Copy order text','اتنسخ':'Copied',
 'ما عندك طلبات لسه.':'You have no orders yet.','أرسل الطلب تاني على واتساب':'Send this order again on WhatsApp',
-'واتساب':'WhatsApp','اتصال مباشر':'Call directly','مصطفى':'Mustafa','الأستاذة':'Ustaza','نسخ':'Copy','نسيت كلمة السر؟':'Forgot password?','تغيير كلمة السر':'Change password','كلمة السر الجديدة':'New password','إظهار كلمة السر':'Show password','الدفع':'Payment','أرسل طلبك لمين؟':'Send your order to','أيمن ':'Ayman','بنكك':'Bankak','فوري':'Fawry','أوكاش (O Cash)':'O Cash','أيمن':'Ayman','الدعم':'Support',
+'واتساب':'WhatsApp','اتصال مباشر':'Call directly','مصطفى':'Mustafa','الأستاذة':'Ustaza','نسخ':'Copy','نسيت كلمة السر؟':'Forgot password?','تغيير كلمة السر':'Change password','كلمة السر الجديدة':'New password','إظهار كلمة السر':'Show password','الدفع':'Payment','تسجيل الدخول (اختياري)':'Sign in (optional)','أرسل طلبك لمين؟':'Send your order to','أيمن ':'Ayman','بنكك':'Bankak','فوري':'Fawry','أوكاش (O Cash)':'O Cash','أيمن':'Ayman','الدعم':'Support',
 'الإعدادات':'Settings','اللغة':'Language','المظهر':'Appearance','العربية':'العربية','فاتح':'Light','داكن':'Dark',
 'أدوات مكتبية':'Office supplies','أدوات مدرسية':'School supplies','شنط':'Bags','تصوير مستندات':'Document copying','تصوير فوتوغرافي':'Photography','طباعة':'Printing',
 'تغليف حراري':'Lamination','كروت مناسبات':'Occasion cards','كروت الفال':'Fal cards','الزينة والشيلات':'Decor & Shela','أكواب':'Mugs','هدايا ودباديب':'Gifts & teddies','بوتلات':'Bottles','مكياج وتجميل':'Makeup & beauty',
