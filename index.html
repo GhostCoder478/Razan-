@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta name="google-site-verification" content="yybKQod7Q9cYm9jViDyvcCGBpsGTtPyZ4YZyoS1NKXc" />
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>مكتبة رزان</title>
 <meta name="description" content="مكتبة رزان: أدوات مكتبية ومدرسية، كتب أطفال، أكواب وهدايا، بوتلات، دباديب، تزيين الشيلات والخطوبة، طباعة وتصوير. اطلب من بيتك مع توصيل حسب المسافة.">
@@ -377,7 +378,7 @@ $('#auth-form').addEventListener('submit',async e=>{
  }
  ls.set('rz_session',user);$('#a-pass').value='';enterShop();
 });
-function enterShop(){show('shop');cat='home';$('#hello').textContent='أهلاً بيك يا '+(user.name||'غالي');$('#logout').textContent=user.guest?'تسجيل الدخول (اختياري)':'خروج';$('#brand-name').textContent=S.name;renderChips();renderGrid();renderCnt()}
+function enterShop(){show('shop');cat='home';$('#hello').textContent='أهلاً بيك يا '+(user.name||'غالي');$('#logout').textContent='خروج';$('#logout').classList.toggle('hide',!!user.guest);$('#brand-name').textContent=S.name;renderChips();renderGrid();renderCnt()}
 $('#logout').onclick=()=>{user=null;ls.set('rz_session',null);show('auth')};
 
 function renderChips(){
