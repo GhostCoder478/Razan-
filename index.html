@@ -327,7 +327,7 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):(k
 const fmt=n=>Number(n).toLocaleString(window.__lang==='en'?'en-US':'ar-EG');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const PAY=[{n:'بنكك',no:'4582972'},{n:'أوكاش (O Cash)',no:'545543'},{n:'فوري',no:'52256593'}];
-const DEF={orders:'0902514104',support:'+249124136970',receipt:'0915992391',deposit:'1 دولار (أو ما يعادله بالجنيه السوداني)',phone:'+249118726921',ayman:'0902514104',pin:'1234',name:'مكتبة رزان',libLat:'',libLng:'',baseFee:0,kmFee:0};
+const DEF={orders:'0902514104',support:'+249124136970',receipt:'0915992391',deposit:'',depositSDG:0,phone:'+249118726921',ayman:'0902514104',pin:'1234',name:'مكتبة رزان',libLat:'',libLng:'',baseFee:0,kmFee:0};
 let dloc=null,dlink='',rcptFile=null;
 const norm=t=>t.trim().toLowerCase().replace(/\s+/g,' ');
 const QS=['ما اسم أول مدرسة درست فيها؟','ما اسم أقرب صديق لك في الطفولة؟','في أي مدينة وُلدت؟','ما اسم أول حيوان أليف عندك؟','ما اسم جدتك من جهة الأم؟'];
@@ -421,6 +421,7 @@ function openAdd(id){
  $$('.quick button').forEach(b=>b.onclick=()=>{q.value=b.dataset.q;upd()});
  $('#ok').onclick=()=>{upd();cart.push({id,qty:+q.value,date:$('#d').value||today(),note:$('#nt').value.trim()});ls.set('rz_cart',cart);renderCnt();openCart()};
 }
+function depTxt(){return +S.depositSDG>0?Number(S.depositSDG).toLocaleString('ar-EG')+' جنيه سوداني':'مبلغ التأكيد بالجنيه السوداني (حسب سعر الصرف)'}
 function total(){return cart.reduce((a,l)=>a+l.qty*getP(l.id).price,0)}
 function openCart(done){
  if(done){openOv(done);return}
@@ -443,7 +444,7 @@ function openCart(done){
   <label class="fl" style="margin:0"><span>أو الصق رابط موقعك من خرائط جوجل</span><input id="c-map" dir="ltr" style="text-align:right" placeholder="https://maps.google.com/..."></label>
   <p id="fee" style="margin-top:8px;font-weight:700;color:var(--ink)">رسوم التوصيل حسب المسافة بتتأكد من المكتبة.</p>
  </div>
- <div class="steps"><b>الدفع وإرفاق الإشعار</b><br>حوّل ${S.deposit} لأحد الحسابات، وارفق صورة إشعار التحويل. الطلب ما بيتأكد من غير الإشعار.</div>
+ <div class="steps"><b>الدفع وإرفاق الإشعار</b><br>حوّل ${depTxt()} عبر بنكك أو أوكاش أو فوري، وارفق صورة إشعار التحويل. الطلب ما بيتأكد من غير الإشعار.</div>
  <div class="stack" style="margin-bottom:12px">${PAY.map(x=>`<div class="ord" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0"><span><b>${x.n}</b><br><span dir="ltr" style="font-size:19px;font-weight:800;letter-spacing:1px">${x.no}</span></span><button type="button" class="btn ghost" data-copy="${x.no}" style="padding:8px 14px;font-size:14px">نسخ</button></div>`).join('')}</div>
  <label class="fl"><span>صورة إشعار التحويل (إلزامي)</span><input id="c-rcpt" type="file" accept="image/*"></label>
  <div class="err" id="c-err" style="color:#c0392b;text-align:right"></div>
@@ -478,7 +479,7 @@ function confirmOrder(){
  let loc='\nالاستلام: من المكتبة';
  if(del){const url=dloc?`https://www.google.com/maps?q=${dloc.lat},${dloc.lng}`:dlink;
   loc=`\nالتوصيل: نعم\nموقع الزبون (خرائط جوجل): ${url}`+(fi?`\nالمسافة التقريبية: ${fi.d.toFixed(1)} كم`:'')+(fee?`\nرسوم التوصيل: ${fee} ج`:'\nرسوم التوصيل: تتحدد حسب المسافة')}
- const msg=`*طلب جديد - ${S.name}*\nرقم الطلب: ${no}\nالاسم: ${name}\nالتلفون: ${phone}${loc}${del?'\nالمندوب يتصل بالمستلم عند الوصول':''}\nالدفع: تم التحويل (${S.deposit}) وإشعار التحويل مرفق\n\n${lines}\n\n*إجمالي المنتجات: ${total()} ج*`+(fee?`\n*الإجمالي مع التوصيل: ${total()+fee} ج*`:'');
+ const msg=`*طلب جديد - ${S.name}*\nرقم الطلب: ${no}\nالاسم: ${name}\nالتلفون: ${phone}${loc}${del?'\nالمندوب يتصل بالمستلم عند الوصول':''}\nالدفع: تم التحويل (${depTxt()}) عبر بنكك/أوكاش/فوري وإشعار التحويل مرفق\n\n${lines}\n\n*إجمالي المنتجات: ${total()} ج*`+(fee?`\n*الإجمالي مع التوصيل: ${total()+fee} ج*`:'');
  const orders=ls.get('rz_orders',[]);orders.unshift({no,name,phone,total:total()+fee,count:cart.length,at:new Date().toLocaleString('ar-EG'),msg});ls.set('rz_orders',orders);
  cart=[];ls.set('rz_cart',cart);renderCnt();
  const who=$('input[name=rcv]:checked').value,WHO={ayman:[S.ayman,'أيمن'],mustafa:[S.phone,'مصطفى'],ustaza:[S.support,'الأستاذة']}[who]||[S.orders,''],num=waNum(WHO[0]);
@@ -525,6 +526,7 @@ function panel(t,msg){
   <label class="fl"><span>رقم واتساب الطلبات</span><input id="s-ord" type="tel" dir="ltr" style="text-align:right" value="${esc(S.orders)}" placeholder="09XXXXXXXX"><small>كل طلب جديد بيوصل على الرقم دا.</small></label>
   <label class="fl"><span>رقم الأستاذة (واتساب واتصال ودفع)</span><input id="s-sup" type="tel" dir="ltr" style="text-align:right" value="${esc(S.support)}" placeholder="09XXXXXXXX"><small>بيستخدمه زر دعم المكتبة. ممكن يكون نفس الرقم.</small></label>
   <label class="fl"><span>رقم مصطفى (واتساب واتصال)</span><input id="s-ph" type="tel" dir="ltr" style="text-align:right" value="${esc(S.phone||'')}" placeholder="+249..."><small>الزر "اتصال مباشر" بيتصل بالرقم دا.</small></label>
+  <label class="fl"><span>مبلغ تأكيد الطلب (جنيه سوداني)</span><input id="s-dep" type="number" min="0" value="${S.depositSDG||0}"><small>0 = يظهر "حسب سعر الصرف" بدون رقم.</small></label>
   <div class="steps"><b>التوصيل حسب المسافة</b><br>موقع المكتبة بيتحسب منه البعد لموقع الزبون.</div>
   <button type="button" class="btn ghost block" id="s-here" style="margin-bottom:10px">📍 استخدم موقعي الحالي كموقع المكتبة</button>
   <div class="row2"><label class="fl"><span>خط العرض</span><input id="s-lat" dir="ltr" value="${esc(S.libLat)}" placeholder="15.5"></label>
@@ -544,7 +546,7 @@ function panel(t,msg){
  openOv(`<div class="hd"><h3>لوحة صاحب المكتبة</h3><button class="x" aria-label="إغلاق">×</button></div>${tabs}${msg?`<div class="ok">${msg}</div>`:''}${body}`);
  $$('.tabs button').forEach(b=>b.onclick=()=>panel(b.dataset.t));
  if(t==='nums')$('#s-here').onclick=()=>{navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>{$('#s-lat').value=p.coords.latitude.toFixed(6);$('#s-lng').value=p.coords.longitude.toFixed(6)},()=>alert_('ما قدرت أحدد الموقع، اكتب الإحداثيات بيدك.')):alert_('الجهاز ما بدعم الموقع.')};
-if(t==='nums')$('#s-save').onclick=()=>{S={...S,name:$('#s-name').value.trim()||'مكتبة رزان',orders:$('#s-ord').value.trim(),support:$('#s-sup').value.trim(),phone:$('#s-ph').value.trim(),libLat:$('#s-lat').value.trim(),libLng:$('#s-lng').value.trim(),baseFee:+$('#s-base').value||0,kmFee:+$('#s-km').value||0};if($('#s-new').value)S.pin=$('#s-new').value;ls.set('rz_set',S);$('#brand-name').textContent=S.name;panel('nums','اتحفظ.')};
+if(t==='nums')$('#s-save').onclick=()=>{S={...S,name:$('#s-name').value.trim()||'مكتبة رزان',orders:$('#s-ord').value.trim(),support:$('#s-sup').value.trim(),phone:$('#s-ph').value.trim(),libLat:$('#s-lat').value.trim(),libLng:$('#s-lng').value.trim(),baseFee:+$('#s-base').value||0,depositSDG:+$('#s-dep').value||0,kmFee:+$('#s-km').value||0};if($('#s-new').value)S.pin=$('#s-new').value;ls.set('rz_set',S);$('#brand-name').textContent=S.name;panel('nums','اتحفظ.')};
  if(t==='add')$('#n-save').onclick=async()=>{
   const name=$('#n-name').value.trim(),price=+$('#n-price').value;if(!name||!price)return panel('add','اكتب الاسم والسعر الأول.');
   let img='';const f=$('#n-img').files[0];if(f)img=await shrink(f);
